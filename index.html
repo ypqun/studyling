@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스터디링 · StudyRing</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── JOIN SCREEN (링크 초대) ── -->
+<div id="join-screen">
+  <div class="join-card">
+    <div style="font-size:48px;margin-bottom:16px;">🎓</div>
+    <h2 id="join-study-name">스터디 초대</h2>
+    <p id="join-study-desc">스터디에 초대되었습니다. 아래 버튼을 눌러 참여하세요.</p>
+    <button class="btn btn-primary" onclick="joinViaLink()" style="margin-bottom:10px;">참여하기</button>
+    <br>
+    <button class="btn btn-secondary btn-sm" onclick="goToLogin()" style="width:100%;">로그인 화면으로</button>
+  </div>
+</div>
+
+<!-- ── AUTH SCREEN ── -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="ring"><span>🔗</span></div>
+      <h1>스터디링</h1>
+      <p>함께 공부하고, 함께 성장하세요</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">로그인</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">회원가입</button>
+    </div>
+
+    <!-- 로그인 -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>아이디</label>
+        <input type="text" id="login-id" placeholder="아이디를 입력하세요">
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" id="login-pw" placeholder="비밀번호를 입력하세요"
+               onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <p class="error-msg" id="login-err">아이디 또는 비밀번호가 일치하지 않습니다.</p>
+      <button class="btn btn-primary mt-16" onclick="doLogin()">로그인</button>
+    </div>
+
+    <!-- 회원가입 -->
+    <div id="signup-form" class="hidden">
+      <div class="form-group">
+        <label>아이디</label>
+        <input type="text" id="signup-id" placeholder="아이디를 입력하세요 (4자 이상)">
+      </div>
+      <div class="form-group">
+        <label>비밀번호</label>
+        <input type="password" id="signup-pw" placeholder="비밀번호를 입력하세요 (6자 이상)">
+      </div>
+      <div class="form-group">
+        <label>닉네임</label>
+        <input type="text" id="signup-nick" placeholder="표시될 이름을 입력하세요">
+      </div>
+      <p class="error-msg" id="signup-err"></p>
+      <button class="btn btn-primary mt-16" onclick="doSignup()">회원가입</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP SCREEN ── -->
+<div id="app-screen">
+  <div class="top-bar">
+    <div class="top-bar-logo">
+      <div class="dot"></div>
+      스터디링
+    </div>
+    <div class="top-bar-right">
+      <div class="user-badge" id="user-badge">닉네임</div>
+      <button class="btn-logout" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section-label">메뉴</div>
+      <button class="sidebar-btn active" id="nav-dashboard" onclick="showDashboard()">
+        <span class="icon">🏠</span> 대시보드
+      </button>
+
+      <div class="sidebar-section-label" style="margin-top:20px;">내 스터디</div>
+      <div id="sidebar-study-list"></div>
+      <button class="sidebar-add-btn" onclick="openModal('modal-create-study')">
+        + 스터디 만들기
+      </button>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- 대시보드 -->
+      <div id="dashboard">
+        <div class="page-header">
+          <h2 id="dashboard-greeting">안녕하세요! 👋</h2>
+          <p>오늘도 목표를 향해 한 걸음씩.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon mint">📚</div>
+            <div class="stat-info">
+              <div class="value" id="stat-studies">0</div>
+              <div class="label">참여 중인 스터디</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon coral">🎯</div>
+            <div class="stat-info">
+              <div class="value" id="stat-goals">0</div>
+              <div class="label">진행 중인 목표</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon gold">📅</div>
+            <div class="stat-info">
+              <div class="value" id="stat-schedules">0</div>
+              <div class="label">이번 주 일정</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div class="card">
+            <div class="card-header"><h3>📌 최근 목표</h3></div>
+            <div class="card-body" id="dash-goals">
+              <div class="empty-state"><div class="icon">🎯</div><p>등록된 목표가 없습니다</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📅 다가오는 일정</h3></div>
+            <div class="card-body" id="dash-schedules">
+              <div class="empty-state"><div class="icon">📅</div><p>등록된 일정이 없습니다</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 스터디 상세 -->
+      <div id="study-detail">
+        <div class="study-hero" id="study-hero-area">
+          <h2 id="detail-name">스터디명</h2>
+          <p id="detail-desc">설명</p>
+          <div class="hero-actions">
+            <button class="btn-outline-mint" onclick="copyInviteLink()">🔗 초대 링크 복사</button>
+            <button class="btn-outline-mint" onclick="openEditStudy()">✏️ 스터디 수정</button>
+            <button class="btn-outline-mint"
+                    style="border-color:rgba(255,107,107,0.4);color:#ff6b6b;"
+                    onclick="deleteStudy()">🗑️ 삭제</button>
+          </div>
+        </div>
+
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="switchTab('tab-goals')">🎯 목표</button>
+          <button class="tab-btn" onclick="switchTab('tab-schedule')">📅 일정</button>
+          <button class="tab-btn" onclick="switchTab('tab-attendance')">✅ 출석</button>
+          <button class="tab-btn" onclick="switchTab('tab-members')">👥 멤버</button>
+        </div>
+
+        <!-- 목표 탭 -->
+        <div id="tab-goals" class="card">
+          <div class="card-header">
+            <h3>스터디 목표</h3>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-goal')">+ 목표 추가</button>
+          </div>
+          <div class="card-body" id="goals-list">
+            <div class="empty-state"><div class="icon">🎯</div><p>아직 등록된 목표가 없습니다</p></div>
+          </div>
+        </div>
+
+        <!-- 일정 탭 -->
+        <div id="tab-schedule" class="card hidden">
+          <div class="card-header">
+            <h3>스터디 일정</h3>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-schedule')">+ 일정 추가</button>
+          </div>
+          <div class="card-body" id="schedule-list">
+            <div class="empty-state"><div class="icon">📅</div><p>아직 등록된 일정이 없습니다</p></div>
+          </div>
+        </div>
+
+        <!-- 출석 탭 -->
+        <div id="tab-attendance" class="card hidden">
+          <div class="card-header">
+            <h3>출석 현황</h3>
+            <div id="total-sessions-label" style="font-size:13px;color:var(--text-muted);">
+              총 <span id="total-sessions-count">0</span>회 세션
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="attendance-area" class="attendance-grid"></div>
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+              <button class="btn btn-navy" onclick="openModal('modal-add-session')" style="margin-right:10px;">
+                📋 새 세션 열기
+              </button>
+              <span style="font-size:13px;color:var(--text-muted);">세션을 열면 멤버들이 출석 체크를 할 수 있습니다</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 멤버 탭 -->
+        <div id="tab-members" class="card hidden">
+          <div class="card-header">
+            <h3>스터디 멤버</h3>
+            <span style="font-size:13px;color:var(--text-muted);" id="member-count-label">0명</span>
+          </div>
+          <div class="card-body" id="members-list"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODALS
+════════════════════════════════════════ -->
+
+<!-- 스터디 생성 -->
+<div class="modal-overlay" id="modal-create-study">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✨ 새 스터디 만들기</h3>
+      <button class="modal-close" onclick="closeModal('modal-create-study')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>스터디 이름</label>
+        <input type="text" id="new-study-name" placeholder="예) 2학기 알고리즘 스터디">
+      </div>
+      <div class="form-group">
+        <label>스터디 설명</label>
+        <textarea id="new-study-desc" placeholder="어떤 스터디인지 간단히 설명해주세요"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-create-study')">취소</button>
+      <button class="btn btn-primary" onclick="createStudy()" style="width:auto;">생성하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 스터디 수정 -->
+<div class="modal-overlay" id="modal-edit-study">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ 스터디 수정</h3>
+      <button class="modal-close" onclick="closeModal('modal-edit-study')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>스터디 이름</label>
+        <input type="text" id="edit-study-name">
+      </div>
+      <div class="form-group">
+        <label>스터디 설명</label>
+        <textarea id="edit-study-desc"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-study')">취소</button>
+      <button class="btn btn-primary" onclick="saveEditStudy()" style="width:auto;">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 목표 추가 -->
+<div class="modal-overlay" id="modal-add-goal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🎯 목표 추가</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-goal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>목표 내용</label>
+        <input type="text" id="goal-title-input" placeholder="예) 1~5장 예제 풀기">
+      </div>
+      <div class="form-group">
+        <label>마감일</label>
+        <input type="date" id="goal-due-input">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-goal')">취소</button>
+      <button class="btn btn-primary" onclick="addGoal()" style="width:auto;">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 목표 수정 -->
+<div class="modal-overlay" id="modal-edit-goal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ 목표 수정</h3>
+      <button class="modal-close" onclick="closeModal('modal-edit-goal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-goal-id">
+      <div class="form-group">
+        <label>목표 내용</label>
+        <input type="text" id="edit-goal-title">
+      </div>
+      <div class="form-group">
+        <label>마감일</label>
+        <input type="date" id="edit-goal-due">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-goal')">취소</button>
+      <button class="btn btn-primary" onclick="saveEditGoal()" style="width:auto;">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 일정 추가 -->
+<div class="modal-overlay" id="modal-add-schedule">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📅 일정 추가</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-schedule')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>일정 제목</label>
+        <input type="text" id="sched-title-input" placeholder="예) 3주차 모임">
+      </div>
+      <div class="form-group">
+        <label>날짜</label>
+        <input type="date" id="sched-date-input">
+      </div>
+      <div class="form-group">
+        <label>시간</label>
+        <input type="time" id="sched-time-input">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-schedule')">취소</button>
+      <button class="btn btn-primary" onclick="addSchedule()" style="width:auto;">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 출석 세션 추가 -->
+<div class="modal-overlay" id="modal-add-session">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 새 출석 세션</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-session')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">
+        오늘 날짜로 새 출석 세션을 열겠습니다. 모든 멤버에게 출석 체크 버튼이 활성화됩니다.
+      </p>
+      <div class="form-group">
+        <label>세션 이름 (선택)</label>
+        <input type="text" id="session-name-input" placeholder="예) 3주차 오프라인 모임">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-session')">취소</button>
+      <button class="btn btn-primary" onclick="addSession()" style="width:auto;">세션 열기</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span class="t-icon">✅</span><span id="toast-msg"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
